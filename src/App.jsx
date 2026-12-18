@@ -398,6 +398,7 @@ export default function App() {
           <IdeaStudio
             key={draftPreset ? draftPreset.title : 'idea-studio'}
             ideas={displayedIdeas}
+            papers={displayedPapers}
             isAdmin={isAdmin}
             isSampleMode={isIdeaSampleMode}
             onSaveIdea={handleSaveIdea}
