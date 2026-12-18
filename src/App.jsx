@@ -7,6 +7,7 @@ import {
   LogOut,
   ShieldCheck,
   AlertCircle,
+  Rocket,
 } from 'lucide-react';
 import {
   onAuthStateChanged,
@@ -28,6 +29,7 @@ import { ADMIN_EMAIL, auth, db, googleProvider } from './firebase';
 import { INITIAL_IDEAS, INITIAL_PAPERS } from './data/sampleData';
 import ResearchArchive from './components/ResearchArchive';
 import IdeaStudio from './components/IdeaStudio';
+import NasaPropulsionWindow from './components/NasaPropulsionWindow';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('archive');
@@ -331,6 +333,18 @@ export default function App() {
                   {displayedIdeas.length}
                 </span>
               </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('nasa')}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
+                  activeTab === 'nasa'
+                    ? 'bg-white text-sky-600 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <Rocket className="h-4 w-4" />
+                NASA 전기추진 시설
+              </button>
             </nav>
           </div>
         </div>
@@ -367,7 +381,7 @@ export default function App() {
             onSeedSamplePapers={handleSeedSamplePapers}
             onCreateIdeaFromPaper={handleCreateIdeaFromPaper}
           />
-        ) : (
+        ) : activeTab === 'ideas' ? (
           <IdeaStudio
             key={draftPreset ? draftPreset.title : 'idea-studio'}
             ideas={displayedIdeas}
@@ -379,6 +393,8 @@ export default function App() {
             draftPreset={draftPreset}
             onClearDraftPreset={() => setDraftPreset(null)}
           />
+        ) : (
+          <NasaPropulsionWindow />
         )}
       </main>
 
