@@ -5,8 +5,9 @@ import {
   Trash2,
   Save,
   X,
-  RotateCcw,
   FileText,
+  Database,
+  Lock,
 } from 'lucide-react';
 
 const STATUS_OPTIONS = ['아이디어', '초고 작성중', '발행 준비'];
@@ -19,20 +20,23 @@ const STATUS_STYLES = {
 
 export default function IdeaStudio({
   ideas,
+  isAdmin,
+  isSampleMode,
   onSaveIdea,
   onDeleteIdea,
-  onResetSampleIdeas,
+  onSeedSampleIdeas,
   draftPreset,
   onClearDraftPreset,
 }) {
   const [editingId, setEditingId] = useState(null);
-  const [isFormOpen, setIsFormOpen] = useState(Boolean(draftPreset));
+  const [isFormOpen, setIsFormOpen] = useState(Boolean(isAdmin && draftPreset));
   const [title, setTitle] = useState(draftPreset?.title || '');
   const [status, setStatus] = useState('아이디어');
   const [tagsInput, setTagsInput] = useState(
     draftPreset?.tags ? draftPreset.tags.join(', ') : ''
   );
   const [content, setContent] = useState(draftPreset?.content || '');
+  const [isSaving, setIsSaving] = useState(false);
 
   const openNewForm = () => {
     setEditingId(null);
@@ -47,8 +51,8 @@ export default function IdeaStudio({
   const openEditForm = (idea) => {
     setEditingId(idea.id);
     setTitle(idea.title);
-    setStatus(idea.status);
-    setTagsInput(idea.tags.join(', '));
+    setStatus(idea.status || '아이디어');
+    setTagsInput((idea.tags || []).join(', '));
     setContent(idea.content);
     setIsFormOpen(true);
     onClearDraftPreset?.();
@@ -60,7 +64,7 @@ export default function IdeaStudio({
     onClearDraftPreset?.();
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!title.trim() || !content.trim()) return;
 
@@ -69,52 +73,68 @@ export default function IdeaStudio({
       .map((t) => t.trim().replace(/^#/, ''))
       .filter(Boolean);
 
-    onSaveIdea({
-      id: editingId || `idea-${Date.now()}`,
-      title: title.trim(),
-      status,
-      tags: parsedTags.length > 0 ? parsedTags : ['메모'],
-      content: content.trim(),
-      updatedAt: new Date().toISOString().slice(0, 10),
-    });
-
-    closeForm();
+    setIsSaving(true);
+    try {
+      await onSaveIdea({
+        id: editingId,
+        title: title.trim(),
+        status,
+        tags: parsedTags.length > 0 ? parsedTags : ['메모'],
+        content: content.trim(),
+        updatedAt: new Date().toISOString().slice(0, 10),
+      });
+      closeForm();
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
     <section className="space-y-6">
-      {/* 상단 액션 바 */}
+      {/* 상단 안내 및 관리자 전용 액션 바 */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div>
           <h2 className="text-base font-bold text-slate-900">
             콘텐츠 아이디어 · 초고 노트
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            작성한 내용은 현재 브라우저에 임시 저장됩니다. (새로고침해도 유지돼요)
+            {isAdmin
+              ? '관리자 권한으로 로그인되어 작성·수정·삭제가 가능합니다.'
+              : '방문자는 공개된 아이디어와 초고를 열람만 할 수 있습니다.'}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onResetSampleIdeas}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            샘플 초기화
-          </button>
-          <button
-            type="button"
-            onClick={openNewForm}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-          >
-            <Plus className="h-4 w-4" />
-            새 아이디어 작성
-          </button>
-        </div>
+
+        {isAdmin ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {isSampleMode && (
+              <button
+                type="button"
+                onClick={onSeedSampleIdeas}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+              >
+                <Database className="h-3.5 w-3.5" />
+                샘플 2편 DB에 저장
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={openNewForm}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+            >
+              <Plus className="h-4 w-4" />
+              새 아이디어 작성
+            </button>
+          </div>
+        ) : (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
+            <Lock className="h-3.5 w-3.5" />
+            열람 전용 모드
+          </span>
+        )}
       </div>
 
-      {/* 작성 / 수정 폼 */}
-      {isFormOpen && (
+      {/* 관리자 전용 작성 / 수정 폼 */}
+      {isAdmin && isFormOpen && (
         <form
           onSubmit={handleSubmit}
           className="rounded-2xl border border-indigo-200 bg-white p-6 shadow-md"
@@ -203,10 +223,11 @@ export default function IdeaStudio({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+              disabled={isSaving}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" />
-              저장하기
+              {isSaving ? '저장 중...' : 'Firestore에 저장'}
             </button>
           </div>
         </form>
@@ -219,13 +240,15 @@ export default function IdeaStudio({
           <p className="mt-3 text-sm font-medium text-slate-600">
             아직 작성된 아이디어가 없습니다.
           </p>
-          <button
-            type="button"
-            onClick={openNewForm}
-            className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-          >
-            첫 번째 아이디어 작성하기
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={openNewForm}
+              className="mt-3 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+            >
+              첫 번째 아이디어 작성하기
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid gap-4">
@@ -253,24 +276,26 @@ export default function IdeaStudio({
                   </h3>
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => openEditForm(idea)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-indigo-600"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                    수정
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDeleteIdea(idea.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    삭제
-                  </button>
-                </div>
+                {isAdmin && !isSampleMode && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditForm(idea)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-indigo-600"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                      수정
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteIdea(idea.id)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      삭제
+                    </button>
+                  </div>
+                )}
               </div>
 
               <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">
@@ -278,7 +303,7 @@ export default function IdeaStudio({
               </p>
 
               <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
-                {idea.tags.map((tag) => (
+                {(idea.tags || []).map((tag) => (
                   <span
                     key={tag}
                     className="rounded-md bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600"
