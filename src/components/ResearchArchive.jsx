@@ -403,6 +403,14 @@ export default function ResearchArchive({
                 <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">
                   {paper.summary}
                 </p>
+                {paper.graphicalAbstract && (
+                  <div className="mt-3 rounded-xl border border-sky-100 bg-sky-50/70 p-3 text-xs text-sky-900">
+                    <span className="font-bold text-sky-700">Graphical Abstract · JACS: </span>
+                    <span className="line-clamp-2 text-slate-700">
+                      {paper.graphicalAbstract.caption}
+                    </span>
+                  </div>
+                )}
               </div>
 
               <div className="mt-5 border-t border-slate-100 pt-4">
@@ -513,12 +521,48 @@ export default function ResearchArchive({
             <div className="mt-6 space-y-5">
               <div className="rounded-xl bg-slate-50 p-4">
                 <h4 className="text-xs font-bold tracking-wide text-slate-500 uppercase">
-                  연구 요약
+                  Abstract (연구 요약)
                 </h4>
                 <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
                   {selectedPaper.summary}
                 </p>
               </div>
+
+              {selectedPaper.graphicalAbstract && (
+                <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-xs font-bold tracking-wide text-sky-800 uppercase">
+                      Graphical Abstract (핵심 개념 비교)
+                    </h4>
+                    {selectedPaper.doi && (
+                      <span className="text-[11px] font-medium text-sky-700">
+                        DOI: {selectedPaper.doi}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-700">
+                    {selectedPaper.graphicalAbstract.caption}
+                  </p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-lg border border-rose-200 bg-white p-3">
+                      <div className="text-xs font-bold text-rose-700">
+                        {selectedPaper.graphicalAbstract.leftTitle}
+                      </div>
+                      <p className="mt-1 text-xs text-slate-600">
+                        {selectedPaper.graphicalAbstract.leftDesc}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-emerald-200 bg-white p-3">
+                      <div className="text-xs font-bold text-emerald-700">
+                        {selectedPaper.graphicalAbstract.rightTitle}
+                      </div>
+                      <p className="mt-1 text-xs text-slate-600">
+                        {selectedPaper.graphicalAbstract.rightDesc}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {selectedPaper.keyTakeaways && selectedPaper.keyTakeaways.length > 0 && (
                 <div>
@@ -544,21 +588,36 @@ export default function ResearchArchive({
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
-              {selectedPaper.link ? (
-                <a
-                  href={selectedPaper.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                >
-                  외부 논문/파일 링크 열기
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-              ) : (
-                <span className="text-xs text-slate-400">
-                  등록된 외부 링크가 없습니다.
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedPaper.link ? (
+                  <a
+                    href={selectedPaper.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                  >
+                    {selectedPaper.doi
+                      ? 'JACS 공식 사이트에서 원문 · Graphical Abstract 보기'
+                      : '외부 논문/파일 링크 열기'}
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                ) : (
+                  <span className="text-xs text-slate-400">
+                    등록된 외부 링크가 없습니다.
+                  </span>
+                )}
+                {selectedPaper.pubmedLink && (
+                  <a
+                    href={selectedPaper.pubmedLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+                  >
+                    PubMed 서지정보
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
 
               {isAdmin && (
                 <button

@@ -1,4 +1,34 @@
+export const JACS_FEATURED_PAPER = {
+  id: 'jacs-2026-cau23',
+  title:
+    'Hydrophobic Metal–Organic Frameworks Enable Superior High-Pressure Ammonia Storage through Geometric Design',
+  authors:
+    'Mingyu Gu, Radhakrishnan Anbarasan, Ho-Jun Cho, Jinhyuk Choi, Cheongwon Bae, Duckjong Kim, Sang Yong Nam, Seth M. Cohen, Jae Hyun Park, Juyeong Kim',
+  year: '2026',
+  source: 'Journal of the American Chemical Society (JACS), Vol. 148, Issue 3, pp. 3442–3454',
+  doi: '10.1021/jacs.5c18786',
+  summary:
+    'Hydrophobic metal-organic frameworks (MOFs) are typically overlooked for ammonia storage due to weak host-guest interactions. Here, we demonstrate that four structurally analogous aluminum-based MOFs exhibit a counterintuitive behavior whereby framework geometry, rather than ligand hydrophilicity, determines high-pressure NH3 adsorption performance. The hydrophobic CAU-23 achieved an exceptional capacity matching hydrophilic analogs despite its poor low-pressure uptake. This pressure-dependent enhancement stems from the unique 4-cis-4-trans geometry of CAU-23 compared to the purely cis arrangement of MIL-160 and KMF-1 and the alternating cis-trans configuration of MOF-303. Critically, CAU-23 retained 95% capacity over three high-pressure cycles, whereas hydrophilic MOFs suffered 39-46% irreversible losses due to strong NH3-framework interactions that compromise structural integrity. Grand canonical Monte Carlo simulations reveal that high pressure enables NH3 clustering through intermolecular hydrogen bonding, bypassing the need for strong host-guest interactions. High-pressure powder X-ray diffraction measurements confirm the exceptional mechanical resilience of CAU-23, showing complete structural recovery upon decompression despite exhibiting the highest pressure sensitivity among the studied MOFs. An extended analog, HE-CAU-23, validates this design principle with further enhanced capacity. These findings reveal a paradigm shift toward hydrophobic MOFs with optimized geometry for high-performance and regenerable gas storage applications.',
+  keyTakeaways: [
+    '리간드 친수성이 아닌 골격 기하 구조(4-cis-4-trans)가 고압 NH3 흡착 성능을 결정함을 규명',
+    '소수성 Al-MOF인 CAU-23은 3회 고압 사이클 후에도 95% 용량 유지 (친수성 MOF는 39–46% 비가역 손실 발생)',
+    'GCMC 시뮬레이션 및 고압 PXRD로 고압 NH3 분자 간 수소결합 클러스터링과 감압 후 완전한 구조 복원 확인 (HE-CAU-23 확장 검증)',
+  ],
+  graphicalAbstract: {
+    caption:
+      'Graphical Abstract 핵심 메커니즘: 기존 친수성 MOF(MIL-160, KMF-1, MOF-303)의 강한 NH3 상호작용·구조 손상(39–46% 손실) 대비, 소수성 CAU-23의 4-cis-4-trans 기하 구조를 통한 고압 NH3 클러스터링 및 95% 가역적 저장',
+    leftTitle: '기존 친수성 MOF (cis / alternating)',
+    leftDesc: '강한 호스트-게스트 결합으로 구조 열화 및 39–46% 비가역 용량 손실',
+    rightTitle: '소수성 CAU-23 (4-cis-4-trans 기하 구조)',
+    rightDesc: '고압 NH3 수소결합 클러스터링 형성 · 3사이클 후 95% 용량 유지 및 완전 복원',
+  },
+  tags: ['JACS', 'MOF', 'CAU-23', 'AmmoniaStorage', 'GeometricDesign'],
+  link: 'https://pubs.acs.org/doi/10.1021/jacs.5c18786',
+  pubmedLink: 'https://pubmed.ncbi.nlm.nih.gov/41546625/',
+};
+
 export const INITIAL_PAPERS = [
+  JACS_FEATURED_PAPER,
   {
     id: 'paper-1',
     title: '생성형 AI 시대 대학 수업에서의 자기조절학습 촉진 전략',

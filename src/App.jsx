@@ -26,7 +26,11 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { ADMIN_EMAIL, auth, db, googleProvider } from './firebase';
-import { INITIAL_IDEAS, INITIAL_PAPERS } from './data/sampleData';
+import {
+  INITIAL_IDEAS,
+  INITIAL_PAPERS,
+  JACS_FEATURED_PAPER,
+} from './data/sampleData';
 import ResearchArchive from './components/ResearchArchive';
 import IdeaStudio from './components/IdeaStudio';
 import NasaPropulsionWindow from './components/NasaPropulsionWindow';
@@ -99,7 +103,16 @@ export default function App() {
   }, []);
 
   const isPaperSampleMode = papersLoaded && dbPapers.length === 0;
-  const displayedPapers = isPaperSampleMode ? INITIAL_PAPERS : dbPapers;
+  const hasJacsInDb = dbPapers.some(
+    (p) =>
+      p.doi === JACS_FEATURED_PAPER.doi ||
+      p.title === JACS_FEATURED_PAPER.title
+  );
+  const displayedPapers = isPaperSampleMode
+    ? INITIAL_PAPERS
+    : hasJacsInDb
+      ? dbPapers
+      : [JACS_FEATURED_PAPER, ...dbPapers];
 
   const isIdeaSampleMode = ideasLoaded && dbIdeas.length === 0;
   const displayedIdeas = isIdeaSampleMode ? INITIAL_IDEAS : dbIdeas;
