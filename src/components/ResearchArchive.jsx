@@ -404,11 +404,25 @@ export default function ResearchArchive({
                   {paper.summary}
                 </p>
                 {paper.graphicalAbstract && (
-                  <div className="mt-3 rounded-xl border border-sky-100 bg-sky-50/70 p-3 text-xs text-sky-900">
-                    <span className="font-bold text-sky-700">Graphical Abstract · JACS: </span>
-                    <span className="line-clamp-2 text-slate-700">
-                      {paper.graphicalAbstract.caption}
-                    </span>
+                  <div className="mt-3 overflow-hidden rounded-xl border border-sky-100 bg-sky-50/70">
+                    {paper.graphicalAbstract.imageUrl && (
+                      <div
+                        onClick={() => setSelectedPaper(paper)}
+                        className="cursor-pointer overflow-hidden border-b border-sky-100 bg-white"
+                      >
+                        <img
+                          src={paper.graphicalAbstract.imageUrl}
+                          alt={`${paper.title} Visual Abstract`}
+                          className="h-44 w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                        />
+                      </div>
+                    )}
+                    <div className="p-3 text-xs text-sky-900">
+                      <span className="font-bold text-sky-700">Visual Abstract · JACS: </span>
+                      <span className="line-clamp-2 text-slate-700">
+                        {paper.graphicalAbstract.caption}
+                      </span>
+                    </div>
                   </div>
                 )}
               </div>
@@ -532,7 +546,7 @@ export default function ResearchArchive({
                 <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h4 className="text-xs font-bold tracking-wide text-sky-800 uppercase">
-                      Graphical Abstract (핵심 개념 비교)
+                      Visual / Graphical Abstract (핵심 개념 비교)
                     </h4>
                     {selectedPaper.doi && (
                       <span className="text-[11px] font-medium text-sky-700">
@@ -540,7 +554,16 @@ export default function ResearchArchive({
                       </span>
                     )}
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-700">
+                  {selectedPaper.graphicalAbstract.imageUrl && (
+                    <div className="mt-3 overflow-hidden rounded-xl border border-sky-200 bg-white shadow-xs">
+                      <img
+                        src={selectedPaper.graphicalAbstract.imageUrl}
+                        alt={`${selectedPaper.title} Visual Abstract`}
+                        className="w-full object-cover"
+                      />
+                    </div>
+                  )}
+                  <p className="mt-3 text-xs leading-relaxed text-slate-700">
                     {selectedPaper.graphicalAbstract.caption}
                   </p>
                   <div className="mt-3 grid gap-3 sm:grid-cols-2">
