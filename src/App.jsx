@@ -32,7 +32,6 @@ import IdeaStudio from './components/IdeaStudio';
 export default function App() {
   const [activeTab, setActiveTab] = useState('archive');
   const [user, setUser] = useState(null);
-  const [authLoading, setAuthLoading] = useState(true);
 
   const [dbPapers, setDbPapers] = useState([]);
   const [papersLoaded, setPapersLoaded] = useState(false);
@@ -51,7 +50,6 @@ export default function App() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      setAuthLoading(false);
     });
     return () => unsubscribe();
   }, []);
@@ -255,9 +253,7 @@ export default function App() {
 
             {/* Google 로그인 / 로그아웃 */}
             <div className="flex items-center gap-2">
-              {authLoading ? (
-                <span className="text-xs text-slate-400">로그인 확인 중...</span>
-              ) : user ? (
+              {user ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs">
                     {isAdmin ? (
