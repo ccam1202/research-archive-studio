@@ -232,9 +232,13 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div
+      className="min-h-screen bg-sky-100 bg-cover bg-fixed bg-center text-slate-900"
+      style={{ backgroundImage: "url('/sky-bg.jpg')" }}
+    >
+      <div className="flex min-h-screen flex-col bg-sky-50/25 backdrop-blur-[1px]">
       {/* 상단 헤더 */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-white/60 bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3.5 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
@@ -352,7 +356,7 @@ export default function App() {
       )}
 
       {/* 메인 콘텐츠 */}
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6">
         {activeTab === 'archive' ? (
           <ResearchArchive
             papers={displayedPapers}
@@ -379,9 +383,10 @@ export default function App() {
       </main>
 
       {/* 푸터 */}
-      <footer className="border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-400">
+      <footer className="border-t border-white/60 bg-white/75 py-6 text-center text-xs text-slate-500 backdrop-blur-md">
         3교시 실습 버전 · Firebase Authentication &amp; Firestore 실시간 연동
       </footer>
+      </div>
     </div>
   );
 }
