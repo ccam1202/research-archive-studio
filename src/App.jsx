@@ -247,7 +247,7 @@ export default function App() {
               </div>
               <div>
                 <h1 className="text-lg font-bold tracking-tight text-slate-900">
-                  연구 아카이브 &amp; 콘텐츠 스튜디오
+                  박재현의 연구실
                 </h1>
                 <p className="text-xs text-slate-500">
                   교육학 연구 자료 정리 및 콘텐츠 아이디어 노트 (Firebase 연동)
