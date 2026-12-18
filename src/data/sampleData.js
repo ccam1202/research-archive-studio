@@ -15,7 +15,10 @@ export const JACS_FEATURED_PAPER = {
     'GCMC 시뮬레이션 및 고압 PXRD로 고압 NH3 분자 간 수소결합 클러스터링과 감압 후 완전한 구조 복원 확인 (HE-CAU-23 확장 검증)',
   ],
   graphicalAbstract: {
-    imageUrl: '/jacs-visual-abstract.jpg',
+    imageUrl: 'https://pubs.acs.org/cms/10.1021/jacs.5c18786/asset/images/large/ja5c18786_0001.jpeg',
+    fallbackUrl: '/jacs-visual-abstract.jpg',
+    sourceUrl: 'https://pubs.acs.org/doi/10.1021/jacs.5c18786',
+    alt: '소수성 CAU-23의 골격 구조와 고압 암모니아 저장 원리',
     caption:
       'Graphical Abstract 핵심 메커니즘: 기존 친수성 MOF(MIL-160, KMF-1, MOF-303)의 강한 NH3 상호작용·구조 손상(39–46% 손실) 대비, 소수성 CAU-23의 4-cis-4-trans 기하 구조를 통한 고압 NH3 클러스터링 및 95% 가역적 저장',
     leftTitle: '기존 친수성 MOF (cis / alternating)',

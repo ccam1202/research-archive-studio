@@ -103,16 +103,28 @@ export default function App() {
   }, []);
 
   const isPaperSampleMode = papersLoaded && dbPapers.length === 0;
-  const hasJacsInDb = dbPapers.some(
-    (p) =>
-      p.doi === JACS_FEATURED_PAPER.doi ||
-      p.title === JACS_FEATURED_PAPER.title
+  const featuredIndex = dbPapers.findIndex(
+    (paper) =>
+      paper.doi?.trim().toLowerCase().replace(/^https?:\/\/doi\.org\//, '') === JACS_FEATURED_PAPER.doi ||
+      paper.title?.trim().replace(/–/g, '-') === JACS_FEATURED_PAPER.title.replace(/–/g, '-') ||
+      paper.link === JACS_FEATURED_PAPER.link
   );
   const displayedPapers = isPaperSampleMode
     ? INITIAL_PAPERS
-    : hasJacsInDb
-      ? dbPapers
-      : [JACS_FEATURED_PAPER, ...dbPapers];
+    : featuredIndex === -1
+      ? [JACS_FEATURED_PAPER, ...dbPapers]
+      : dbPapers.map((paper, index) =>
+          index === featuredIndex
+            ? {
+                ...paper,
+                graphicalAbstract: {
+                  ...JACS_FEATURED_PAPER.graphicalAbstract,
+                  ...paper.graphicalAbstract,
+                  imageUrl: JACS_FEATURED_PAPER.graphicalAbstract.imageUrl,
+                },
+              }
+            : paper
+        );
 
   const isIdeaSampleMode = ideasLoaded && dbIdeas.length === 0;
   const displayedIdeas = isIdeaSampleMode ? INITIAL_IDEAS : dbIdeas;

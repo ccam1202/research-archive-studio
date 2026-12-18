@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   BookOpen,
   ExternalLink,
@@ -13,6 +14,38 @@ import {
   Save,
   Database,
 } from 'lucide-react';
+
+function AbstractImage({ paper, onOpen }) {
+  const { imageUrl, fallbackUrl, sourceUrl, alt } = paper.graphicalAbstract;
+  const [failed, setFailed] = useState(false);
+  const image = (
+    <img
+      src={failed ? fallbackUrl : imageUrl}
+      alt={alt || `${paper.title} Visual Abstract`}
+      referrerPolicy="no-referrer"
+      onError={fallbackUrl && !failed ? () => setFailed(true) : undefined}
+      className="h-auto w-full"
+    />
+  );
+
+  return (
+    <figure className="bg-white">
+      {onOpen ? (
+        <button type="button" onClick={onOpen} className="block w-full cursor-zoom-in" aria-label="그림과 논문 상세 보기">
+          {image}
+        </button>
+      ) : image}
+      {sourceUrl && (
+        <figcaption className="flex items-center justify-between gap-2 px-3 py-2 text-xs text-slate-600">
+          {failed ? '아카이브 설명용 그림' : 'Visual Abstract'}
+          <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className="text-sky-800 underline">
+            ACS 논문 보기 ↗
+          </a>
+        </figcaption>
+      )}
+    </figure>
+  );
+}
 
 const EMPTY_FORM = {
   title: '',
@@ -406,19 +439,9 @@ export default function ResearchArchive({
                 {paper.graphicalAbstract && (
                   <div className="mt-3 overflow-hidden rounded-xl border border-sky-100 bg-sky-50/70">
                     {paper.graphicalAbstract.imageUrl && (
-                      <div
-                        onClick={() => setSelectedPaper(paper)}
-                        className="cursor-pointer overflow-hidden border-b border-sky-100 bg-white"
-                      >
-                        <img
-                          src={paper.graphicalAbstract.imageUrl}
-                          alt={`${paper.title} Visual Abstract`}
-                          className="h-44 w-full object-cover transition duration-300 group-hover:scale-[1.02]"
-                        />
-                      </div>
+                      <AbstractImage paper={paper} onOpen={() => setSelectedPaper(paper)} />
                     )}
                     <div className="p-3 text-xs text-sky-900">
-                      <span className="font-bold text-sky-700">Visual Abstract · JACS: </span>
                       <span className="line-clamp-2 text-slate-700">
                         {paper.graphicalAbstract.caption}
                       </span>
@@ -490,7 +513,7 @@ export default function ResearchArchive({
       )}
 
       {/* 상세 열람 모달 */}
-      {selectedPaper && (
+      {selectedPaper && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
           onClick={() => setSelectedPaper(null)}
@@ -533,15 +556,6 @@ export default function ResearchArchive({
             </div>
 
             <div className="mt-6 space-y-5">
-              <div className="rounded-xl bg-slate-50 p-4">
-                <h4 className="text-xs font-bold tracking-wide text-slate-500 uppercase">
-                  Abstract (연구 요약)
-                </h4>
-                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
-                  {selectedPaper.summary}
-                </p>
-              </div>
-
               {selectedPaper.graphicalAbstract && (
                 <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -556,11 +570,7 @@ export default function ResearchArchive({
                   </div>
                   {selectedPaper.graphicalAbstract.imageUrl && (
                     <div className="mt-3 overflow-hidden rounded-xl border border-sky-200 bg-white shadow-xs">
-                      <img
-                        src={selectedPaper.graphicalAbstract.imageUrl}
-                        alt={`${selectedPaper.title} Visual Abstract`}
-                        className="w-full object-cover"
-                      />
+                      <AbstractImage paper={selectedPaper} />
                     </div>
                   )}
                   <p className="mt-3 text-xs leading-relaxed text-slate-700">
@@ -586,6 +596,15 @@ export default function ResearchArchive({
                   </div>
                 </div>
               )}
+
+              <div className="rounded-xl bg-slate-50 p-4">
+                <h4 className="text-xs font-bold tracking-wide text-slate-500 uppercase">
+                  Abstract (연구 요약)
+                </h4>
+                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-700">
+                  {selectedPaper.summary}
+                </p>
+              </div>
 
               {selectedPaper.keyTakeaways && selectedPaper.keyTakeaways.length > 0 && (
                 <div>
@@ -657,7 +676,8 @@ export default function ResearchArchive({
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   );
